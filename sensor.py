@@ -1,7 +1,10 @@
 """Platform for Davis Vantage Pro integration."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import (
+    datetime,
+    timedelta,
+)
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
@@ -21,6 +24,7 @@ import os
 
 
 VPRO_FILE = "/opt/vpro/vpro.txt"
+SCAN_INTERVAL = timedelta(seconds=15)
 
 
 def setup_platform(
