@@ -20,11 +20,15 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
-import os
+import subprocess
 
 
-VPRO_FILE = "/opt/vpro/vpro.txt"
-SCAN_INTERVAL = timedelta(seconds=15)
+VPRO_BIN = "/opt/vpro/vproweather.ha"
+VPRO_FLAGS = ["-x"]
+VPRO_DEV = "/dev/weather-console"
+VPRO_LOCK = "/opt/vpro/vproweather.lock"
+
+SCAN_INTERVAL = timedelta(seconds=60)
 
 
 def setup_platform(
@@ -77,17 +81,22 @@ class VantagePro:
     self._parsed = {}
 
   def update_and_get_all(self) -> dict[str, str]:
-    mtime = datetime.fromtimestamp(os.stat(VPRO_FILE).st_mtime)
-    if mtime == self._last:
+    now = datetime.now()
+    if now - SCAN_INTERVAL < self._last:
       return self._parsed
 
+    result = subprocess.run(
+        ["flock", VPRO_LOCK, VPRO_BIN] + VPRO_FLAGS + [VPRO_DEV],
+        capture_output=True,
+        check=True,
+        text=True,
+    )
     parsed = {}
-    with open(VPRO_FILE) as f:
-      for line in f.readlines():
-        k, v = line.split(" = ")
-        parsed[k] = v
+    for line in result.stdout.splitlines():
+      k, v = line.split(" = ")
+      parsed[k] = v
 
-    self._last = mtime
+    self._last = datetime.now()
     self._parsed = parsed
     return self._parsed
 
