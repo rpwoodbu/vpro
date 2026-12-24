@@ -23,7 +23,7 @@ from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
 import subprocess
 
 
-VPRO_BIN = "/opt/vpro/vproweather.ha"
+VPRO_BIN = "/opt/vpro/vproweather.real"
 VPRO_FLAGS = ["-x"]
 VPRO_DEV = "/dev/weather-console"
 VPRO_LOCK = "/opt/vpro/vproweather.lock"
